@@ -9,8 +9,8 @@ export const load=()=>ready||=new Promise((ok,no)=>{if(window.XR8)return ok();co
 // A motor a mi vásznunkra és WebGL-környezetünkbe rajzolja a kameraképet, utána fut a mi képkockánk.
 export async function start({canvas,R,frame,pose,status,lost}){const X=await load(),dev={allowedDevices:X.XrConfig.device().MOBILE};if(!X.XrDevice.isDeviceBrowserCompatible(dev))throw new Error('XR Engine: nem támogatott eszköz');
   return new Promise((ok,no)=>{let up=false,dead=false,t=0;const h={X,stop(){if(dead)return;dead=true;clearTimeout(t);try{X.stop()}catch(e){console.warn(e)}try{X.clearCameraPipelineModules()}catch{}R.resetState();R.autoClear=true},
-      // legközelebbi felismert pont a képernyő adott helyén (0–1), a motor saját terében, méterben
-      hit(x,y){try{return X.XrController.hitTest(x,y,['FEATURE_POINT']).sort((a,b)=>a.distance-b.distance)[0]?.position||null}catch{return null}},
+      // legközelebbi felismert pont a képernyő adott helyén (0–1), a motor saját terében, méterben; a kamera saját helye (0 távolság) nem találat
+      hit(x,y){try{return X.XrController.hitTest(x,y,['FEATURE_POINT']).filter(p=>p.distance>.2&&p.distance<8).sort((a,b)=>a.distance-b.distance)[0]?.position||null}catch{return null}},
       pause(v){try{v?X.pause():X.resume()}catch(e){console.warn(e)}},
       resize(){X.XrController.updateCameraProjectionMatrix({cam:{pixelRectWidth:canvas.width,pixelRectHeight:canvas.height,nearClipPlane:.1,farClipPlane:2500}})}};
     const fail=e=>{if(dead)return;h.stop();up?lost(e):no(e)};
