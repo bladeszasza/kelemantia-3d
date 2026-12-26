@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" class="w">
+<head>
+<meta charset="utf-8">
+<title>Kelemantia 3D</title>
+<meta name="description" content="Walk through a 3D reconstruction of Kelemantia, the Roman fort at Iža (Leányvár, Danube Limes, UNESCO World Heritage). In Hungarian, Slovak, English, German, Spanish, Dutch and Italian.">
+<meta name="claude:search" content="Interactive, walkable 3D reconstruction of the Roman fort Kelemantia at Iža (Izsa, Leányvár, Danube Limes, UNESCO). Four historical periods, guided tour, first-person walk, removable roofs, finds to collect, quiz. Available in Hungarian, Slovak, English, German, Spanish, Dutch and Italian. Virtuális múzeum, római erőd, rímsky kastel, Römerkastell, fuerte romano, Romeins fort, forte romano.">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head>
+<body class="intro">
+<canvas id="view" data-l="view"></canvas>
+<div id="pins"></div>
+
+<section id="intro">
+  <div>
+    <h1>Kelemantia</h1>
+    <p class="lead" data-t="lead"></p>
+    <div id="load"><i><b id="bar"></b></i><span id="loadtext" data-t="loading"></span></div>
+    <div id="start" hidden>
+      <button id="go-tour" class="main" data-t="go_tour"></button>
+      <button id="go-free" data-t="go_free"></button>
+      <button id="go-walk" data-t="go_walk"></button>
+    </div>
+    <p class="note" data-t="note"></p>
+  </div>
+</section>
+
+<header>
+  <button id="home" data-l="home">Kelemantia</button>
+  <nav data-l="views">
+    <button id="m-free" aria-pressed="true" data-t="m_free"></button>
+    <button id="m-tour" aria-pressed="false" data-t="m_tour"></button>
+    <button id="m-walk" aria-pressed="false" data-t="m_walk"></button>
+    <button id="m-book" aria-haspopup="dialog" data-t="m_book"></button>
+  </nav>
+  <select id="lang" data-l="lang"></select>
+</header>
+
+<aside id="tools" data-l="layers">
+  <button id="t-open" aria-expanded="false" aria-controls="layers" data-t="layers"></button>
+  <div id="layers">
+    <button id="t-roof" aria-pressed="false" data-t="roofs_off"></button>
+    <button id="t-ev" aria-pressed="false" data-t="evidence"></button>
+    <button id="t-pins" aria-pressed="true" data-t="labels"></button>
+    <button id="t-fire" aria-pressed="false" hidden data-t="fire"></button>
+    <button id="t-snd" aria-pressed="false" data-t="sound"></button>
+    <label for="hour"><span data-t="hour"></span> <output id="hourtext">16:36</output></label>
+    <input id="hour" type="range" min="4.5" max="23" step="0.05" value="16.6">
+  </div>
+</aside>
+
+<div id="evkey" hidden>
+  <p><i style="background:#2374b8"></i><span data-t="ev0"></span></p>
+  <p><i style="background:#e2a62b"></i><span data-t="ev1"></span></p>
+  <p><i style="background:#d9d4ca"></i><span data-t="ev2"></span></p>
+</div>
+
+<article id="card" hidden aria-live="polite">
+  <button class="x" id="card-x" data-l="close">×</button>
+  <p id="c-sub"></p><h2 id="c-title"></h2><p id="c-body"></p><dl id="c-facts"></dl><p id="c-know"></p>
+  <button id="c-act" class="main" hidden></button>
+</article>
+
+<section id="tour" hidden aria-live="polite">
+  <div id="tour-bar"></div>
+  <h2 id="tour-t"></h2><p id="tour-b"></p>
+  <div class="row"><button id="tour-prev" data-t="prev"></button><button id="tour-play"></button><button id="tour-next" class="main"></button><button id="tour-say" hidden aria-pressed="false" data-t="say"></button><button id="tour-end" data-t="exit"></button></div>
+</section>
+
+<section id="walk" hidden>
+  <canvas id="map" width="360" height="360" data-l="map"></canvas>
+  <div id="finds"></div>
+  <p id="hint"></p>
+  <button id="look" data-t="look"></button>
+  <button id="walk-x" data-t="walk_x"></button>
+  <div id="stick"><b></b></div>
+</section>
+
+<footer id="eras" data-l="eras"></footer>
+<p id="toast" role="status" hidden></p>
+
+<dialog id="book">
+  <button class="x" id="book-x" data-l="close">×</button>
+  <h2 data-t="m_book"></h2>
+  <div id="facts"></div>
+  <h3 data-t="know"></h3>
+  <p id="know0"></p>
+  <ul id="know"></ul>
+  <h3 data-t="quiz"></h3>
+  <div id="quiz"></div>
+  <h3 data-t="sources"></h3>
+  <ul id="sources"></ul>
+  <p class="note" data-t="disclaimer"></p>
+</dialog>
+<noscript>JavaScript is required for the 3D view. A 3D nézethez JavaScript szükséges.</noscript>
+<script type="module" src="js/i18n.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

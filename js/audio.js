@@ -1,0 +1,12 @@
+// Hangkörnyezet hangfájlok nélkül: szél, folyó, madarak, tűz.
+export class Sound{constructor(){this.on=false}
+  start(){if(this.c){this.c.resume();this.on=true;this.g.gain.setTargetAtTime(.8,this.c.currentTime,.5);return}
+    const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=this.c=new A(),n=c.createBuffer(1,c.sampleRate*4,c.sampleRate),d=n.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*9}
+    this.g=c.createGain();this.g.gain.value=0;this.g.connect(c.destination);this.g.gain.setTargetAtTime(.8,c.currentTime,1.2);
+    const lay=(type,f,q,v)=>{const s=c.createBufferSource();s.buffer=n;s.loop=true;s.playbackRate.value=.8+Math.random()*.4;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=c.createGain();g.gain.value=v;s.connect(b).connect(g).connect(this.g);s.start();return{b,g}};
+    this.wind=lay('bandpass',320,.6,.16);this.river=lay('bandpass',780,.5,.0);this.fire=lay('highpass',900,.3,0);this.on=true;this.t=0;this.nb=1}
+  stop(){this.on=false;if(this.c)this.g.gain.setTargetAtTime(0,this.c.currentTime,.3)}
+  chirp(){const c=this.c,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),p=c.createStereoPanner?c.createStereoPanner():null,f=2300+Math.random()*1900;o.type='sine';g.gain.value=0;const n=2+Math.random()*4|0;for(let i=0;i<n;i++){const a=t+i*.13;o.frequency.setValueAtTime(f,a);o.frequency.exponentialRampToValueAtTime(f*(1.1+Math.random()*.4),a+.06);g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.022,a+.02);g.gain.linearRampToValueAtTime(0,a+.09)}
+    if(p){p.pan.value=Math.random()*2-1;o.connect(g).connect(p).connect(this.g)}else o.connect(g).connect(this.g);o.start(t);o.stop(t+n*.13+.1)}
+  step(){if(!this.on)return;const c=this.c,t=c.currentTime,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=this.nb2||=(()=>{const q=c.createBuffer(1,c.sampleRate*.12,c.sampleRate),d=q.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);return q})();b.type='lowpass';b.frequency.value=700+Math.random()*500;g.gain.value=.1;s.connect(b).connect(g).connect(this.g);s.start(t)}
+  tick(dt,{river,night,fire}){if(!this.on)return;const T=this.c.currentTime;this.t+=dt;this.wind.g.gain.setTargetAtTime(.12+.07*Math.sin(this.t*.31)+.04*Math.sin(this.t*.83),T,.6);this.river.g.gain.setTargetAtTime(river*.2,T,.5);this.fire.g.gain.setTargetAtTime(fire?.32+.2*Math.random():0,T,.06);this.nb-=dt;if(this.nb<0){this.nb=.8+Math.random()*4;if(night<.5&&!fire)this.chirp()}}}
