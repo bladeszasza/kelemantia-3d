@@ -52,6 +52,7 @@ export function splat(era){const S=2048,E=130,c=document.createElement('canvas')
 const splatPx={};const bare=(era,x,z)=>{const d=splatPx[era];if(!d||Math.abs(x)>129||Math.abs(z)>129)return 0;const i=((z+130)/260*2048|0)*2048+((x+130)/260*2048|0);return Math.max(d[i*4],d[i*4+1])}
 export function groundMat(T,era,wipe){const m=new THREE.MeshLambertMaterial({});m.userData.u={uSplat:{value:splat(era)},tG:{value:T.grass.map},tD:{value:T.dirt.map},tP:{value:T.pave.map},uLush:{value:era==='ma'?1:0}};
   return patch(m,{wipe,ao:false,key:'g',fpars:'uniform sampler2D uSplat,tG,tD,tP;uniform float uLush;',frag:`
+    if(uAR>.5&&uAR<1.5&&vWp.y<.12+.5*texture2D(uNoise,vWp.xz*.4).r)discard;
     vec2 q=vWp.xz;vec3 sp=texture2D(uSplat,(q+130.)/260.).rgb;float st=smoothstep(.95,.76,normalize(vWn).y);float far=smoothstep(120.,190.,length(q));
     q-=normalize(vWn.xz+1e-4)*vWp.y*st*1.1;float n1=texture2D(uNoise,q*.013).r,n2=texture2D(uNoise,q*.11).g,n3=texture2D(uNoise,q*.0031+.3).r;
     vec3 gr=texture2D(tG,q*.2).rgb;gr=mix(gr,texture2D(tG,q*.037+.4).rgb,.35);float vd=distance(vWp,cameraPosition);gr=mix(gr,textureLod(tG,q,9.).rgb*(.8+.4*n1),smoothstep(90.,420.,vd)*.9);

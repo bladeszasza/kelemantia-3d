@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 // Közös egyenletes változók: idő, korszakváltó „hullám”, régészeti bizonyosság, éjszakai fáklyák
-export const U={uTime:{value:0},uEv:{value:0},uNight:{value:0},uNoise:{value:null},uCut:{value:99},
+export const U={uTime:{value:0},uAR:{value:0},uEv:{value:0},uNight:{value:0},uNoise:{value:null},uCut:{value:99},
   uSunD:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color(0)},uGlow:{value:0},uShD:{value:new THREE.Vector3(0,1,0)},uShA:{value:.4},uFire:{value:0},uHor:{value:new THREE.Color(0)},uFog:{value:.00058},
   uTorch:{value:Array.from({length:10},()=>new THREE.Vector4(0,-99,0,0))}};
 const EVC=['#2374b8','#e2a62b','#d9d4ca'].map(c=>{const k=new THREE.Color(c);return`vec3(${k.r.toFixed(3)},${k.g.toFixed(3)},${k.b.toFixed(3)})`});
@@ -16,10 +16,11 @@ export function patch(m,{wipe,ao=true,dado=false,vert='',vpars='',frag='',fpars=
       #endif
       vWp=(modelMatrix*wp_).xyz;vWn=mat3(modelMatrix)*wn_;`);
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-      varying float vEv;varying vec3 vWp;varying vec3 vWn;uniform vec2 uWipe;uniform float uTime,uEv,uNight,uCut;uniform sampler2D uNoise;uniform vec4 uTorch[10];uniform vec3 uSunD,uSunC;uniform vec3 uHor;uniform float uGlow,uFog,uFire;${fpars}`)
+      varying float vEv;varying vec3 vWp;varying vec3 vWn;uniform vec2 uWipe;uniform float uTime,uEv,uNight,uCut,uAR;uniform sampler2D uNoise;uniform vec4 uTorch[10];uniform vec3 uSunD,uSunC;uniform vec3 uHor;uniform float uGlow,uFog,uFire;${fpars}`)
       .replace('#include <fog_fragment>','').replace('#include <opaque_fragment>',`#include <opaque_fragment>
-      {vec3 fv=vWp-cameraPosition;float fd=length(fv);float fs=pow(max(dot(fv/fd,uSunD),0.),5.);float ff=1.-exp(-uFog*uFog*fd*fd);ff=max(ff,(1.-exp(-fd*.0005))*.6);gl_FragColor.rgb=mix(gl_FragColor.rgb,uHor*1.04+uSunC*fs*.2*uGlow,ff);}`)
+      {vec3 fv=vWp-cameraPosition;float fd=length(fv);float fs=pow(max(dot(fv/fd,uSunD),0.),5.);float ff=1.-exp(-uFog*uFog*fd*fd);ff=max(ff,(1.-exp(-fd*.0005))*.6);ff*=1.-step(.5,uAR);gl_FragColor.rgb=mix(gl_FragColor.rgb,uHor*1.04+uSunC*fs*.2*uGlow,ff);}`)
       .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+      if(uAR>.5&&(length(vWp.xz)>132.||uAR<1.5&&vWp.y<-.03))discard;
       float wEdge=1e3;
       if(uWipe.y!=0.){float wr=length(vWp.xz)+vWp.y*1.4+texture2D(uNoise,vWp.xz*.03).r*9.;wEdge=(uWipe.x-wr)*uWipe.y;if(wEdge<0.)discard;}`)
       .replace('#include <color_fragment>',`#include <color_fragment>
