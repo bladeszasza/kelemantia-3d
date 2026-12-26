@@ -20,7 +20,7 @@ export function patch(m,{wipe,ao=true,dado=false,vert='',vpars='',frag='',fpars=
       .replace('#include <fog_fragment>','').replace('#include <opaque_fragment>',`#include <opaque_fragment>
       {vec3 fv=vWp-cameraPosition;float fd=length(fv);float fs=pow(max(dot(fv/fd,uSunD),0.),5.);float ff=1.-exp(-uFog*uFog*fd*fd);ff=max(ff,(1.-exp(-fd*.0005))*.6);ff*=1.-step(.5,uAR);gl_FragColor.rgb=mix(gl_FragColor.rgb,uHor*1.04+uSunC*fs*.2*uGlow,ff);}`)
       .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-      if(uAR>.5&&(length(vWp.xz)>132.||uAR<1.5&&vWp.y<-.03))discard;
+      if(uAR>.5&&(length(vWp.xz)>142.||uAR<1.5&&vWp.y<-.03))discard;
       float wEdge=1e3;
       if(uWipe.y!=0.){float wr=length(vWp.xz)+vWp.y*1.4+texture2D(uNoise,vWp.xz*.03).r*9.;wEdge=(uWipe.x-wr)*uWipe.y;if(wEdge<0.)discard;}`)
       .replace('#include <color_fragment>',`#include <color_fragment>

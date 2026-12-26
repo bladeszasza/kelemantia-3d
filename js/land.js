@@ -25,7 +25,7 @@ export function height(x,z,era){let h=base(x,z,era);
     const m=nz>0?1-smooth(.5,.72,nz):1;for(const o of CAMP.ditch)h-=2.3*V(d,o,2.6)*m;return h}
   const{d,X,Z,nx,nz}=RS.info(x,z);
   if(era==='ma'){h+=.9*(1-smooth(-6,20,d))-.9*0;if(d>-3&&d<3)h-=0;for(const o of DITCH)h-=.38*Math.max(0,1-Math.abs(d-o)/4)*(nz>.5?0:1);return h}
-  if(d>-7.2&&d<.95){const g=nx?(nz?1:smooth(GATES[2].pw/2+GATES[2].tw-1,GATES[2].pw/2+GATES[2].tw+1.6,Math.abs(Z))):nz>0?smooth(11.8,14.4,Math.abs(X-2.3)):smooth(8.4,11,Math.abs(X));
+  if(d>-7.2&&d<.35){const g=nx?(nz?1:smooth(GATES[2].pw/2+GATES[2].tw-1,GATES[2].pw/2+GATES[2].tw+1.6,Math.abs(Z))):nz>0?smooth(11.8,14.4,Math.abs(X-2.3)):smooth(8.4,11,Math.abs(X));
     h+=(d>-2.4?3.5:lerp(3.5,0,clamp((-2.4-d)/4.2)))*g}
   if(d>3){const late=era==='keso',L=late?DITCH_LATE:DITCH,al=nz&&!nx?X:Z,corner=nx&&nz;
     let m=nz>0?1-smooth(.5,.72,nz):1;if(!corner)m*=smooth(late&&nz<0?6.2:6.2,8.4,Math.abs(al));
@@ -52,7 +52,7 @@ export function splat(era){const S=2048,E=130,c=document.createElement('canvas')
 const splatPx={};const bare=(era,x,z)=>{const d=splatPx[era];if(!d||Math.abs(x)>129||Math.abs(z)>129)return 0;const i=((z+130)/260*2048|0)*2048+((x+130)/260*2048|0);return Math.max(d[i*4],d[i*4+1])}
 export function groundMat(T,era,wipe){const m=new THREE.MeshLambertMaterial({});m.userData.u={uSplat:{value:splat(era)},tG:{value:T.grass.map},tD:{value:T.dirt.map},tP:{value:T.pave.map},uLush:{value:era==='ma'?1:0}};
   return patch(m,{wipe,ao:false,key:'g',fpars:'uniform sampler2D uSplat,tG,tD,tP;uniform float uLush;',frag:`
-    if(uAR>.5&&uAR<1.5&&vWp.y<.12+.5*texture2D(uNoise,vWp.xz*.4).r)discard;
+    if(uAR>.5&&uAR<1.5&&vWp.y<(max(abs(vWp.x),abs(vWp.z))>97.?.5:.05+.14*texture2D(uNoise,vWp.xz*.4).r))discard;
     vec2 q=vWp.xz;vec3 sp=texture2D(uSplat,(q+130.)/260.).rgb;float st=smoothstep(.95,.76,normalize(vWn).y);float far=smoothstep(120.,190.,length(q));
     q-=normalize(vWn.xz+1e-4)*vWp.y*st*1.1;float n1=texture2D(uNoise,q*.013).r,n2=texture2D(uNoise,q*.11).g,n3=texture2D(uNoise,q*.0031+.3).r;
     vec3 gr=texture2D(tG,q*.2).rgb;gr=mix(gr,texture2D(tG,q*.037+.4).rgb,.35);float vd=distance(vWp,cameraPosition);gr=mix(gr,textureLod(tG,q,9.).rgb*(.8+.4*n1),smoothstep(90.,420.,vd)*.9);
@@ -73,7 +73,7 @@ export function buildGround(era,mat){const G=new THREE.Group(),R=era==='fa'?RC:R
   for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1;if(era!=='ma'&&inside[a]&&inside[b]&&inside[c]&&inside[d])continue;I.push(a,c,b,b,c,d)}
   const mk=(P,I)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(I),1));g.computeVertexNormals();g.setAttribute('aEv',new THREE.BufferAttribute(new Float32Array(P.length/3).fill(9),1));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(P.length/3*2),2));const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.frustumCulled=false;G.add(m);return m};mk(P,I);
   if(era!=='ma'){let D=[-9];if(era==='fa')D.push(-6.2,-4.4,-2.6,-1,.6,1.6,2.6,3.6,4.4,5.7,7,8.3,9.6,11.5,13.4,14.7,16,17.3,18.6,21,24);
-    else{D.push(-7.5,-6.6,-5.2,-3.8,-2.4,-1.4,-.9,.9,3);for(const o of era==='keso'?DITCH_LATE:DITCH)D.push(o-3.4,o-2.35,o-1.2,o,o+1.2,o+2.35,o+3.4);D.push(dMax)}
+    else{D.push(-7.5,-6.6,-5.2,-3.8,-2.4,-1.4,-.9,.2,.5,3);for(const o of era==='keso'?DITCH_LATE:DITCH)D.push(o-3.4,o-2.35,o-1.2,o,o+1.2,o+2.35,o+3.4);D.push(dMax)}
     D=[...new Set(D)].sort((a,b)=>a-b);const ps=R.path(3,era==='fa'?[[0,6,.6]]:[[0,24,.7]]),n=ps.length,m=D.length,Q=new Float32Array((n+1)*m*3),J=[];
     for(let i=0;i<=n;i++)for(let j=0;j<m;j++){const[x,z]=R.world(ps[i%n],D[j]);Q.set([x,height(x,z,era)+.02,z],(i*m+j)*3)}
     for(let i=0;i<n;i++)for(let j=0;j<m-1;j++){const a=i*m+j,b=a+1,c=a+m,d=c+1;if(era==='keso'){const p=ps[i];if(p.nz===1&&Math.abs(p.X-2.3)<21&&D[j]>2.9&&D[j+1]<21)continue}J.push(a,b,c,b,d,c)}

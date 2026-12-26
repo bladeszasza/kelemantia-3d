@@ -26,7 +26,7 @@ const size=()=>{if(R.xr.isPresenting)return;R.setPixelRatio(pr);R.setSize(innerW
 const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.maxPolarAngle=1.53;ctl.minDistance=5;ctl.maxDistance=560;ctl.zoomSpeed=.8;ctl.panSpeed=.7;ctl.screenSpacePanning=false;
 
 const S={era:null,mode:'intro',roofs:false,ev:0,evT:0,pins:true,hour:16.6,fire:false,spot:null};
-const eras={};let T,sky,river,ships,birds;const snd=new Sound();buildLife.cam=cam;
+const eras={};let T,sky,river,ships,birds;const snd=new Sound();buildLife.cam={position:new THREE.Vector3()};
 const shadow=()=>{R.shadowMap.needsUpdate=true};
 
 // ---- korszakok felépítése (igény szerint, egyszer)
@@ -121,7 +121,7 @@ const flameM=[];function torchSprites(e){if(e.tf||!e.b.torch.length)return;e.tf=
 // ---- fő ciklus
 // Csak akkor vesz vissza a felbontásból, ha az tényleg gyorsít (nem a böngésző fogja vissza a képkockákat)
 let probe=null,lock=3;let last=performance.now(),acc=0,fr=0,slow=0,T0=0;
-function frame(now,xf){const raw=now-last;last=now;const dt=Math.min(.05,raw/1000);if(S.mode==='limes'){T0+=dt;limes.frame(dt,T0,calm);acc=fr=0;return}T0+=dt;U.uTime.value=T0;const e=eras[S.era];
+function frame(now,xf){const raw=now-last;last=now;const dt=Math.min(.05,raw/1000);if(S.mode==='limes'){T0+=dt;limes.frame(dt,T0,calm);acc=fr=0;return}T0+=dt;U.uTime.value=T0;cam.getWorldPosition(buildLife.cam.position);const e=eras[S.era];
   if(raw<250&&!document.hidden&&!R.xr.isPresenting){acc+=raw;fr++;if(fr>=45){const m=acc/fr;acc=fr=0;if(probe){const p=probe;probe=null;if(m>p.m*.93){pr=p.pr;lock=T0+40;size()}}else if(m>23&&pr>.8&&T0>lock){probe={pr,m};pr=Math.max(.8,pr*.84);size()}else if(m<13.5&&pr<maxPR&&++slow>5){slow=0;pr=Math.min(maxPR,pr*1.08);size()}}}
   if(hourA){hourA.t+=dt/1.8;const k=ease(clamp(hourA.t));S.hour=lerp(hourA.a,hourA.b,k);light();if(hourA.t>=1)hourA=null}
   if(wipeA){wipeA.t+=dt/3;const r=Math.pow(clamp(wipeA.t),2.1)*2700*Math.pow(clamp(wipeA.t),1.2)+wipeA.t*60;wipeA.old.wipe.value.x=wipeA.now.wipe.value.x=r;if(r>115){wipeA.old.life.hide(false);if(wipeA.old.smoke)wipeA.old.smoke.visible=false}if(wipeA.t>=1){wipeA.old.g.visible=false;wipeA.old.life.hide(true);if(wipeA.old.smoke)wipeA.old.smoke.visible=true;wipeA.now.wipe.value.set(0,0);wipeA=null}}
