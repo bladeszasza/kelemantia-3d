@@ -57,8 +57,8 @@ export const SOURCES=[
  {u:"https://de.wikipedia.org/wiki/Kastell_I%C5%BEa-Le%C3%A1nyv%C3%A1r"},
  {u:"https://felvidek.ma/2016/10/01/az-izsai-leanyvar-a-mondak-es-legendak-tukreben/"},
  {u:"https://www.veda.sk/kelemantia-izha-rimska-pevnost-na-kvadskej-strane-dunaja/"}];
-export let FACTS=[],KNOW=[],UI={},LANG='hu';
-export async function setLang(l){const L=(await import('./lang/'+l+'.js')).default;LANG=l;UI=L.ui;FACTS=L.facts;KNOW=L.know;
+export let FACTS=[],KNOW=[],UI={},LANG='hu',LIMES=[],SEGS={};
+export async function setLang(l){const L=(await import('./lang/'+l+'.js')).default;LANG=l;UI=L.ui;FACTS=L.facts;KNOW=L.know;SEGS=L.segs;LIMES=L.limes.map(([t0,s,t,b,f])=>({t0,s,t,b,f}));
   for(const e of ERAS)[e.year,e.name,e.lead,e.text]=L.eras[e.id];for(const s of SPOTS)[s.t,s.s,s.b,s.f,s.k]=L.spots[s.id];TOUR.forEach((t,i)=>[t.t,t.b]=L.tour[i]);
   for(const f of FINDS)[f.t,f.s,f.h,f.b]=L.finds[f.id];QUIZ.forEach((q,i)=>[q.q,q.a,q.w]=L.quiz[i]);SOURCES.forEach((s,i)=>[s.t,s.n]=L.sources[i])}
 export function guessLang(){const ok=l=>LANGS[l]?l:null;let s=null;try{s=localStorage.getItem('kelemantia-nyelv')}catch{}const q=ok(new URLSearchParams(location.search).get('lang'));if(q)return q;if(ok(s))return s;for(const n of navigator.languages||[navigator.language||'en']){const l=ok(n.slice(0,2).toLowerCase());if(l)return l}return'en'}

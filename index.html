@@ -25,6 +25,7 @@
       <button id="go-tour" class="main" data-t="go_tour"></button>
       <button id="go-free" data-t="go_free"></button>
       <button id="go-walk" data-t="go_walk"></button>
+      <button id="go-limes" data-t="go_limes"></button>
     </div>
     <p class="note" data-t="note"></p>
   </div>
@@ -36,6 +37,7 @@
     <button id="m-free" aria-pressed="true" data-t="m_free"></button>
     <button id="m-tour" aria-pressed="false" data-t="m_tour"></button>
     <button id="m-walk" aria-pressed="false" data-t="m_walk"></button>
+    <button id="m-limes" aria-pressed="false" data-t="m_limes"></button>
     <button id="m-book" aria-haspopup="dialog" data-t="m_book"></button>
   </nav>
   <select id="lang" data-l="lang"></select>
@@ -79,6 +81,16 @@
   <button id="look" data-t="look"></button>
   <button id="walk-x" data-t="walk_x"></button>
   <div id="stick"><b></b></div>
+</section>
+
+<section id="limes" hidden>
+  <canvas id="lmap" data-l="lm_map"></canvas>
+  <article id="lpan" aria-live="polite">
+    <p id="l-sub"></p><h2 id="l-t"></h2><p id="l-b"></p><dl id="l-f"></dl>
+    <div class="row"><button id="l-prev" data-t="prev"></button><button id="l-next" class="main"></button></div>
+    <p class="note" data-t="lm_src"></p>
+  </article>
+  <div id="lsteps"></div>
 </section>
 
 <footer id="eras" data-l="eras"></footer>

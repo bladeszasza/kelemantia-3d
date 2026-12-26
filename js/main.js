@@ -81,11 +81,12 @@ const playUI=()=>$('tour-play').textContent=tour.play?UI.pause:UI.play;$('tour-p
 $('tour-say').onclick=()=>{tour.say=!tour.say;$('tour-say').setAttribute('aria-pressed',tour.say);tour.say?speak(TOUR[tour.i].b):speechSynthesis.cancel()};
 
 // ---- módok
-function mode(m){S.mode=m;document.body.className={intro:'intro',tour:'touring',walk:'walking',free:''}[m];$('intro').hidden=m!=='intro';$('tour').hidden=m!=='tour';$('walk').hidden=m!=='walk';for(const k of['free','tour','walk'])$('m-'+k).setAttribute('aria-pressed',k===m);tour.on=m==='tour';if(m!=='tour')window.speechSynthesis?.cancel();if(m!=='walk'&&W.on){W.leave()}ctl.enabled=m==='free';ctl.autoRotate=false;fly=null;$('evkey').hidden=!S.ev;cam.near=m==='walk'?.12:.25;cam.updateProjectionMatrix()}
+function mode(m){S.mode=m;document.body.className={intro:'intro',tour:'touring',walk:'walking',limes:'mapping',free:''}[m];$('intro').hidden=m!=='intro';$('tour').hidden=m!=='tour';$('walk').hidden=m!=='walk';$('limes').hidden=m!=='limes';if(m!=='limes')limes?.close();for(const k of['free','tour','walk','limes'])$('m-'+k).setAttribute('aria-pressed',k===m);tour.on=m==='tour';if(m!=='tour')window.speechSynthesis?.cancel();if(m!=='walk'&&W.on){W.leave()}ctl.enabled=m==='free';ctl.autoRotate=false;fly=null;$('evkey').hidden=!S.ev;cam.near=m==='walk'?.12:.25;cam.updateProjectionMatrix()}
 function free(go=true){closeCard();const w=W.on;mode('free');if(w){const d=new THREE.Vector3();cam.getWorldDirection(d);ctl.target.copy(cam.position).addScaledVector(d,30);ctl.target.y=2}if(go)flyTo(...HOME,2.8);pins.forEach(p=>p.w=0)}
 function startTour(){closeCard();mode('tour');tour.play=!calm;playUI();tourGo(0)}
 async function startWalk(at){closeCard();S.roofs=false;const e=Array.isArray(at)?S.era:(S.era==='ma'||!S.era)&&S.mode==='tour'?'ko':S.era;mode('walk');if(S.era!==e)await setEra(e);if(S.fire)setFire(false);applyRoofs(true);W.world(S.era,eras[S.era].b.col);if(Array.isArray(at))W.enter(at[0],at[1],at[2],at[3]);else if(S.era==='fa')W.enter(3,-92,Math.PI);else W.enter(S.era==='ma'?-1:-.7,112,0);
   tidyFinds();hint(touch?UI.h_touch:UI.h_keys);canvas.focus?.()}
+let limes=null;async function startLimes(){closeCard();const b=$('m-limes');b.setAttribute('aria-busy','true');try{if(!limes){const{Limes}=await import('./limes.js');limes=new Limes();limes.enter=()=>free()}mode('limes');limes.open()}catch(e){console.error(e);if(S.mode==='limes')free()}finally{b.removeAttribute('aria-busy')}}
 let hintT=0;function hint(t){$('hint').textContent=t;$('hint').style.opacity=1;hintT=9}
 let toastT=0;function toast(t){$('toast').textContent=t;$('toast').hidden=false;toastT=3.2}
 const W=new Walker(cam,canvas);W.step=()=>snd.step();
@@ -111,7 +112,7 @@ const flameM=[];function torchSprites(e){if(e.tf||!e.b.torch.length)return;e.tf=
 // ---- fő ciklus
 // Csak akkor vesz vissza a felbontásból, ha az tényleg gyorsít (nem a böngésző fogja vissza a képkockákat)
 let probe=null,lock=3;let last=performance.now(),acc=0,fr=0,slow=0,T0=0;
-function frame(now){const raw=now-last;last=now;const dt=Math.min(.05,raw/1000);T0+=dt;U.uTime.value=T0;const e=eras[S.era];
+function frame(now){const raw=now-last;last=now;const dt=Math.min(.05,raw/1000);if(S.mode==='limes'){T0+=dt;limes.frame(dt,T0,calm);acc=fr=0;return}T0+=dt;U.uTime.value=T0;const e=eras[S.era];
   if(raw<250&&!document.hidden){acc+=raw;fr++;if(fr>=45){const m=acc/fr;acc=fr=0;if(probe){const p=probe;probe=null;if(m>p.m*.93){pr=p.pr;lock=T0+40;size()}}else if(m>23&&pr>.8&&T0>lock){probe={pr,m};pr=Math.max(.8,pr*.84);size()}else if(m<13.5&&pr<maxPR&&++slow>5){slow=0;pr=Math.min(maxPR,pr*1.08);size()}}}
   if(hourA){hourA.t+=dt/1.8;const k=ease(clamp(hourA.t));S.hour=lerp(hourA.a,hourA.b,k);light();if(hourA.t>=1)hourA=null}
   if(wipeA){wipeA.t+=dt/3;const r=Math.pow(clamp(wipeA.t),2.1)*2700*Math.pow(clamp(wipeA.t),1.2)+wipeA.t*60;wipeA.old.wipe.value.x=wipeA.now.wipe.value.x=r;if(r>115){wipeA.old.life.hide(false);if(wipeA.old.smoke)wipeA.old.smoke.visible=false}if(wipeA.t>=1){wipeA.old.g.visible=false;wipeA.old.life.hide(true);if(wipeA.old.smoke)wipeA.old.smoke.visible=true;wipeA.now.wipe.value.set(0,0);wipeA=null}}
@@ -128,9 +129,9 @@ function frame(now){const raw=now-last;last=now;const dt=Math.min(.05,raw/1000);
 
 // ---- felület
 for(const e of ERAS){const b=el('button');b.dataset.id=e.id;b.setAttribute('aria-pressed','false');b.append(el('b'),el('span'));b.onclick=async()=>{if(S.mode==='intro')return;await setEra(e.id);openSpot(()=>({t:e.name,s:e.year,b:e.lead+' '+e.text,k:UI.era_note}))};$('eras').append(b)}
-$('go-tour').onclick=()=>{startTour()};$('go-free').onclick=()=>{mode('free');flyTo(...HOME,2.6);pins.forEach(p=>p.w=0)};$('go-walk').onclick=()=>startWalk();
+$('go-tour').onclick=()=>{startTour()};$('go-free').onclick=()=>{mode('free');flyTo(...HOME,2.6);pins.forEach(p=>p.w=0)};$('go-walk').onclick=()=>startWalk();$('go-limes').onclick=startLimes;
 $('home').onclick=()=>{closeCard();setFire(false);setRoofs(false);setEra('ko');mode('intro')};
-$('m-free').onclick=()=>S.mode!=='free'&&free();$('m-tour').onclick=()=>S.mode!=='tour'&&startTour();$('m-walk').onclick=()=>S.mode!=='walk'&&startWalk();$('walk-x').onclick=()=>free();
+$('m-free').onclick=()=>S.mode!=='free'&&free();$('m-tour').onclick=()=>S.mode!=='tour'&&startTour();$('m-walk').onclick=()=>S.mode!=='walk'&&startWalk();$('m-limes').onclick=()=>S.mode!=='limes'&&startLimes();$('walk-x').onclick=()=>free();
 $('t-open').onclick=()=>{const o=$('tools').classList.toggle('open');$('t-open').setAttribute('aria-expanded',o)};
 $('t-roof').onclick=()=>setRoofs(!S.roofs);$('t-ev').onclick=()=>{S.ev=S.ev?0:1;$('t-ev').setAttribute('aria-pressed',!!S.ev);$('evkey').hidden=!S.ev};$('t-pins').onclick=()=>{S.pins=!S.pins;$('t-pins').setAttribute('aria-pressed',S.pins)};$('t-fire').onclick=()=>setFire(!S.fire);
 $('t-snd').onclick=()=>{snd.on?snd.stop():snd.start();$('t-snd').setAttribute('aria-pressed',snd.on)};$('hour').oninput=e=>{hourA=null;S.hour=+e.target.value;light()};
@@ -144,8 +145,8 @@ function paintText(){ERAS.forEach((e,i)=>{const b=$('eras').children[i];b.childr
   for(const s of SOURCES){const l=el('li'),k=el('a','',s.t);k.href=s.u;k.target='_blank';k.rel='noopener';l.append(k,el('span','',': '+s.n));$('sources').append(l)}
   QUIZ.forEach(q=>{const f=el('fieldset'),o=el('div','o'),w=el('p');w.hidden=true;f.append(el('legend','',q.q),o,w);q.a.forEach((a,i)=>{const b=el('button','',a);b.type='button';b.onclick=()=>{[...o.children].forEach((c,j)=>{c.disabled=true;if(j===q.c)c.className='ok';else if(j===i)c.className='no'});w.textContent=(i===q.c?UI.ok:UI.no)+' '+q.w;w.hidden=false};o.append(b)});$('quiz').append(f)})}
 paintText();
-$('lang').onchange=async e=>{await pickLang(e.target.value);paintText();$('t-roof').textContent=S.roofs?UI.roofs_on:UI.roofs_off;playUI();if(!S.era)return;buildPins();tidyFinds();if(S.card)openSpot(S.spot||S.card,false);if(tour.on){tourText();tour.d=Math.max(11,TOUR[tour.i].b.length*.068+3);if(tour.say)speak(TOUR[tour.i].b)}if(S.mode==='walk')hint(touch?UI.h_touch:UI.h_keys)};
-addEventListener('keydown',e=>{if($('book').open)return;if(e.key==='Escape'){if(!$('card').hidden)closeCard();else if(S.mode==='walk'&&!document.pointerLockElement)free();else if(S.mode==='tour')free()}if(S.mode==='tour'){if(e.key==='ArrowRight')$('tour-next').click();if(e.key==='ArrowLeft'&&tour.i)$('tour-prev').click()}});
+$('lang').onchange=async e=>{await pickLang(e.target.value);paintText();$('t-roof').textContent=S.roofs?UI.roofs_on:UI.roofs_off;playUI();if(!S.era)return;buildPins();tidyFinds();if(limes?.on){limes.text();limes.go(limes.i)}if(S.card)openSpot(S.spot||S.card,false);if(tour.on){tourText();tour.d=Math.max(11,TOUR[tour.i].b.length*.068+3);if(tour.say)speak(TOUR[tour.i].b)}if(S.mode==='walk')hint(touch?UI.h_touch:UI.h_keys)};
+addEventListener('keydown',e=>{if($('book').open)return;if(e.key==='Escape'){if(!$('card').hidden)closeCard();else if(S.mode==='walk'&&!document.pointerLockElement)free();else if(S.mode==='tour'||S.mode==='limes')free()}if(S.mode==='limes'&&!e.target.closest?.('select')){if(e.key==='ArrowRight'&&limes.i<4)limes.go(limes.i+1);if(e.key==='ArrowLeft'&&limes.i)limes.go(limes.i-1)}if(S.mode==='tour'){if(e.key==='ArrowRight')$('tour-next').click();if(e.key==='ArrowLeft'&&tour.i)$('tour-prev').click()}});
 
 // ---- indulás
 await bar(.06,UI.l1);await Promise.race([document.fonts?.load('64px Marcellus').catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);T=makeTextures();U.uNoise.value=T.noise;
@@ -153,6 +154,6 @@ await bar(.32,UI.l2);sky=new Sky(scene,low?2048:4096);river=buildRiver(T);scene.
 await bar(.48,UI.l3);make('ko');await bar(.82,UI.l4);ships=buildShips(makeSet(T));birds=buildBirds();scene.add(ships.group,birds.group);
 cam.position.set(...HOME[0]);ctl.target.set(...HOME[1]);await setEra('ko',{quick:1});R.compile(scene,cam);await bar(1,UI.l5);
 R.setAnimationLoop(frame);$('load').hidden=true;$('start').hidden=false;$('go-tour').focus({preventScroll:true});
-window.kelemantia={S,eras,cam,ctl,scene,R,W,setEra,setHour,setRoofs,setFire,free,startWalk,startTour,tourGo,mode,frame,flyTo,get pr(){return pr}};
+window.kelemantia={S,eras,cam,ctl,scene,R,W,setEra,setHour,setRoofs,setFire,free,startWalk,startTour,startLimes,get limes(){return limes},tourGo,mode,frame,flyTo,get pr(){return pr}};
 // a többi korszak a háttérben készül el, hogy a váltás azonnali legyen
 const idle=window.requestIdleCallback||(f=>setTimeout(f,900));const rest=low?[]:['keso','fa','ma'];const next=()=>{const i=rest.shift();if(!i)return;if(wipeA||fly){rest.unshift(i);setTimeout(next,1200);return}make(i);setTimeout(()=>idle(next),1500)};setTimeout(()=>idle(next),2500);
