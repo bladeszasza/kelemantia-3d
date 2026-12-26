@@ -36,7 +36,7 @@ export class AR{
     this.world(this.nocam?0:1);this.scene.background=this.tex||null;if(!this.at)this.stand('s');this.paint()}
   onOri(e){if(e.alpha==null)return;const s=(screen.orientation?.angle??window.orientation??0)*D,q=new THREE.Quaternion().setFromEuler(new THREE.Euler(e.beta*D,e.alpha*D,-e.gamma*D,'YXZ')).multiply(new THREE.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-s));
     const d=new THREE.Vector3(0,0,-1).applyQuaternion(q),was=this.sens;this.raw=q;this.sens=true;if(Math.abs(d.y)<.85){this.head=Math.atan2(d.x,-d.z)/D;const c=e.webkitCompassHeading;
-      if(this.ev==='deviceorientation'&&c!=null&&c>=0&&!(e.webkitCompassAccuracy<0)){const t=wrap(c-this.head);this.corr=this.corr==null?t:this.set?this.corr:this.corr+wrap(t-this.corr)*.03}else if(this.corr==null)this.corr=0}
+      if(this.ev==='deviceorientation'&&c!=null&&c>=0&&!(e.webkitCompassAccuracy<0)){const t=wrap(c+s/D-this.head); /* iOS: a készülék tetejének iránya, fekvő tartásban a képernyő szögével tolva */this.corr=this.corr==null?t:this.set?this.corr:this.corr+wrap(t-this.corr)*.03}else if(this.corr==null)this.corr=0}
     if(!was&&this.at&&this.at!=='gps')this.stand(this.at)}
   // a kamera iránya a modellben: műszer + iránytű-javítás + mágneses elhajlás + az erőd elfordulása + kézi igazítás
   turn(){return(this.corr||0)+SITE.decl+SITE.rot+this.user}
