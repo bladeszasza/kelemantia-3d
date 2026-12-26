@@ -51,7 +51,7 @@ ar_one:"Das Modell steht am Platz. Tippe auch am anderen Tor, dann wird es noch 
 ar_two:"An beiden Toren ausgerichtet: Das Modell steht genau am Platz.",
 ar_ht:"Richte die Kamera auf einen Tisch oder freien Boden und tippe ins Bild.",
 ar_nocam:"Die Kamera ist nicht verfügbar, darum zeigen wir die ganze 3D-Welt. Dreh das Handy oder zieh das Bild.",
-ar_err:"AR ist auf diesem Gerät nicht gestartet."},
+ar_err:"AR ist auf diesem Gerät nicht gestartet.",ar_scan:"Beweg das Handy langsam zur Seite und nach vorn, bis es den Raum erkennt.",ar_turn:"Geh um das Modell herum. Ziehen dreht es, zwei Finger ändern die Größe, Tippen versetzt es.",ar_weak:"Das Handy hat die Orientierung verloren. Beweg es langsam auf eine Fläche mit vielen Details zu.",ar_load:"Wird geladen…",ar_motion:"Ohne Zugriff auf die Bewegungssensoren geht dieser Modus nicht. Lade die Seite neu und erlaube ihn.",ar_eng:"Bewegungserkennung auf dem iPhone:",ar_lic:"Lizenz"},
 segs:{"had":"Hadrianswall","ant":"Antoninuswall","org":"Obergermanisch-Raetischer Limes","low":"Niedergermanischer Limes","dw":"Donaulimes, westlicher Abschnitt","dac":"Grenze Dakiens"},
 limes:[
 ["um 200","Das Reich","Der Rand des Reichs","Der Limes war die Grenzzone des Römischen Reichs. Er war keine einzelne Mauer, sondern eine Kette aus Kastellen, Wachttürmen, Straßen und Signalstationen. Er begann als Wall in Nordbritannien, folgte Rhein und Donau bis zum Schwarzen Meer und setzte sich im Osten und in Nordafrika am Rand der Wüste fort.",[["Länge","mehr als 5000 km"],["In Europa","Wall, Rhein, Donau"],["Iža von Rom","rund 790 km Luftlinie"]]],

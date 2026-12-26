@@ -51,7 +51,7 @@ ar_one:"Il modello è al suo posto. Se vai all'altra porta e tocchi anche lì, s
 ar_two:"Allineato alle due porte: il modello è esattamente al suo posto.",
 ar_ht:"Inquadra un tavolo o un pavimento libero e tocca l'immagine.",
 ar_nocam:"La fotocamera non è disponibile, quindi mostriamo l'intero mondo 3D. Gira il telefono o trascina l'immagine.",
-ar_err:"L'AR non si è avviata su questo dispositivo."},
+ar_err:"L'AR non si è avviata su questo dispositivo.",ar_scan:"Muovi lentamente il telefono di lato e in avanti finché non riconosce lo spazio.",ar_turn:"Gira intorno al plastico. Trascina per ruotarlo, usa due dita per ridimensionarlo e tocca per spostarlo.",ar_weak:"Il telefono ha perso l'orientamento. Muovilo lentamente verso una superficie ricca di dettagli.",ar_load:"Caricamento…",ar_motion:"Senza accesso ai sensori di movimento questa modalità non funziona. Ricarica la pagina e consentilo.",ar_eng:"Tracciamento del movimento su iPhone:",ar_lic:"licenza"},
 segs:{"had":"Vallo di Adriano","ant":"Vallo di Antonino","org":"Limes germanico-retico","low":"Limes della Germania inferiore","dw":"Limes danubiano, tratto occidentale","dac":"Frontiera della Dacia"},
 limes:[
 ["200 circa","L'Impero","Il margine dell'Impero","Il limes era la fascia di frontiera dell'Impero romano. Non era un solo muro, ma una catena di forti, torri di guardia, strade e stazioni di segnalazione. Cominciava come un vallo nel nord della Britannia, seguiva il Reno e il Danubio fino al Mar Nero e proseguiva lungo il bordo del deserto in Oriente e in Nord Africa.",[["Lunghezza","oltre 5000 km"],["In Europa","vallo, Reno, Danubio"],["Iža da Roma","circa 790 km in linea d'aria"]]],

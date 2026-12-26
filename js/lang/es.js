@@ -51,7 +51,7 @@ ar_one:"El modelo está en su sitio. Si vas a la otra puerta y tocas también al
 ar_two:"Alineado con las dos puertas: el modelo está exactamente en su sitio.",
 ar_ht:"Apunta la cámara a una mesa o a un suelo despejado y toca la imagen.",
 ar_nocam:"La cámara no está disponible, así que mostramos el mundo 3D completo. Gira el móvil o arrastra la imagen.",
-ar_err:"La RA no se ha iniciado en este dispositivo."},
+ar_err:"La RA no se ha iniciado en este dispositivo.",ar_scan:"Mueve el móvil despacio hacia los lados y hacia delante hasta que reconozca el espacio.",ar_turn:"Camina alrededor de la maqueta. Arrastra para girarla, usa dos dedos para cambiar el tamaño y toca para moverla.",ar_weak:"El móvil ha perdido la orientación. Muévelo despacio hacia una superficie con muchos detalles.",ar_load:"Cargando…",ar_motion:"Este modo no funciona sin acceso a los sensores de movimiento. Recarga la página y permítelo.",ar_eng:"Seguimiento de movimiento en el iPhone:",ar_lic:"licencia"},
 segs:{"had":"Muro de Adriano","ant":"Muro de Antonino","org":"Limes de Germania Superior y Recia","low":"Limes de Germania Inferior","dw":"Limes del Danubio, tramo occidental","dac":"Frontera de Dacia"},
 limes:[
 ["hacia 200","El Imperio","El borde del Imperio","El limes era la franja fronteriza del Imperio romano. No era un solo muro, sino una cadena de fuertes, torres de vigilancia, caminos y puestos de señales. Empezaba como muro en el norte de Britania, seguía el Rin y el Danubio hasta el mar Negro y continuaba por el borde del desierto en Oriente y en el norte de África.",[["Longitud","más de 5000 km"],["En Europa","muro, Rin, Danubio"],["Iža desde Roma","unos 790 km en línea recta"]]],

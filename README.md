@@ -20,18 +20,24 @@ Open the site with `?ar=1` to go straight to the AR dialog. There are three mode
 | Mode | Devices | Position comes from |
 | --- | --- | --- |
 | Camera | iPhone and Android | GPS and compass, corrected by dragging the picture |
-| Walk | Android phones with WebXR | motion tracking, aligned by standing at one or two gates |
-| Tabletop | Android phones with WebXR | a surface you tap |
+| Walk | iPhone and Android | motion tracking, aligned by standing at one or two gates |
+| Tabletop | iPhone and Android | a surface you tap |
+
+Motion tracking uses WebXR where the browser has it (Chrome on Android). Safari has no WebXR, so on iPhones `js/track.js` loads the XR Engine by Niantic Spatial (8th Wall, about 1.6 MB) from a CDN when the visitor starts one of these modes. Add `?ardebug=1` to show sensor, tracking and error readings on the screen.
 
 `js/site.js` ties the model to the ground: the centre of the fort is 47.744779° N, 18.198960° E, and the model's −Z axis points to about 350° true. The outline was fitted to the walls in OpenStreetMap, with a median deviation of about 0.6 m.
 
-The calculations were tested with simulated sensors and a WebXR emulator. AR has not been tried at the site yet. The camera image and the position never leave the device.
+The calculations were tested with simulated sensors, a WebXR emulator, and the XR Engine fed with an artificial camera image and artificial poses. Real motion tracking has not been tried on an iPhone yet, and AR has not been tried at the site. The camera image and the position never leave the device.
 
 ## Run locally
 
     node tools/serve.mjs
 
 There is no build step. Three.js is loaded from a CDN. The model uses metres, with the origin at the centre of the fort. The camera and the sensors need HTTPS, so AR on a phone works only from the published site.
+
+## XR Engine
+
+This product includes the XR Engine software developed by Niantic Spatial, Inc. Copyright © 2026 Niantic Spatial, Inc. All rights reserved. It is closed source, provided without warranties and covered by its own [licence](https://github.com/8thwall/engine/blob/main/LICENSE), which allows use inside an application but not modification. It is not part of this repository. This site is not affiliated with or endorsed by Niantic Spatial. To remove the engine, delete `js/track.js` and the `engine()` method in `js/ar.js`.
 
 ## Map data
 

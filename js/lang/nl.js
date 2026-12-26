@@ -51,7 +51,7 @@ ar_one:"Het model staat op zijn plek. Loop naar de andere poort en tik daar ook,
 ar_two:"Uitgelijnd op beide poorten: het model staat precies op zijn plek.",
 ar_ht:"Richt de camera op een tafel of een vrije vloer en tik op het beeld.",
 ar_nocam:"De camera is niet beschikbaar, daarom tonen we de hele 3D-wereld. Draai je telefoon of sleep het beeld.",
-ar_err:"AR is op dit toestel niet gestart."},
+ar_err:"AR is op dit toestel niet gestart.",ar_scan:"Beweeg je telefoon langzaam opzij en naar voren tot hij de ruimte herkent.",ar_turn:"Loop om het model heen. Sleep om te draaien, gebruik twee vingers voor de grootte en tik om het te verplaatsen.",ar_weak:"Je telefoon is de oriëntatie kwijt. Beweeg hem langzaam naar een oppervlak met veel details.",ar_load:"Laden…",ar_motion:"Zonder toegang tot de bewegingssensoren werkt deze modus niet. Laad de pagina opnieuw en sta het toe.",ar_eng:"Bewegingstracking op de iPhone:",ar_lic:"licentie"},
 segs:{"had":"Muur van Hadrianus","ant":"Muur van Antoninus","org":"Opper-Germaans-Raetische limes","low":"Neder-Germaanse limes","dw":"Donaulimes, westelijk deel","dac":"Grens van Dacië"},
 limes:[
 ["rond 200","Het rijk","De rand van het rijk","De limes was de grenszone van het Romeinse Rijk. Het was niet één muur, maar een keten van forten, wachttorens, wegen en seinposten. Hij begon als muur in het noorden van Britannia, volgde de Rijn en de Donau tot de Zwarte Zee en liep in het oosten en in Noord-Afrika verder langs de rand van de woestijn.",[["Lengte","meer dan 5000 km"],["In Europa","muur, Rijn, Donau"],["Iža vanaf Rome","ongeveer 790 km hemelsbreed"]]],

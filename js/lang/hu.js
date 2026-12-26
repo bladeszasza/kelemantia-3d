@@ -97,7 +97,7 @@ ar_one:"A modell a helyén van. Ha átsétálsz a másik kapuhoz, és ott is kop
 ar_two:"Két kapuhoz igazítva: a modell pontosan a helyén van.",
 ar_ht:"Keress a kamerával egy asztalt vagy üres padlót, és koppints a képre.",
 ar_nocam:"A kamera nem érhető el, ezért a teljes 3D világot mutatjuk. Forgasd körbe a telefont, vagy húzd a képet.",
-ar_err:"Az AR ezen az eszközön nem indult el."},
+ar_err:"Az AR ezen az eszközön nem indult el.",ar_scan:"Mozgasd lassan a telefont oldalra és előre, amíg felismeri a teret.",ar_turn:"Járd körbe a makettet. Húzással forgatod, két ujjal nagyítod, koppintással áthelyezed.",ar_weak:"A telefon elvesztette a tájékozódást. Mozgasd lassan, részletgazdag felület felé.",ar_load:"Betöltés…",ar_motion:"A mozgásérzékelő engedélye nélkül ez a mód nem működik. Töltsd újra az oldalt, és engedélyezd.",ar_eng:"Mozgáskövetés iPhone-on:",ar_lic:"licenc"},
 segs:{"had":"Hadrianus fala","ant":"Antoninus-fal","org":"Felső-germániai–raetiai limes","low":"Alsó-germániai limes","dw":"Dunai limes, nyugati szakasz","dac":"Dacia határa"},
 limes:[
 ["200 körül","A birodalom","A birodalom széle","A limes a Római Birodalom határsávja volt. Nem egyetlen fal, hanem erődök, őrtornyok, utak és jelzőállomások lánca. Észak-Britanniában falként indult, aztán a Rajnát és a Dunát követte a Fekete-tengerig, keleten és Észak-Afrikában pedig a sivatag szélén folytatódott.",[["Hossza","több mint 5000 km"],["Európában","fal, Rajna, Duna"],["Izsa Rómától","kb. 790 km légvonalban"]]],

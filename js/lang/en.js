@@ -51,7 +51,7 @@ ar_one:"The model is in place. Walk to the other gate and tap there too to make 
 ar_two:"Aligned to both gates: the model is exactly in place.",
 ar_ht:"Point the camera at a table or a clear floor and tap the picture.",
 ar_nocam:"The camera isn't available, so we show the full 3D world. Turn your phone or drag the picture.",
-ar_err:"AR didn't start on this device."},
+ar_err:"AR didn't start on this device.",ar_scan:"Move your phone slowly sideways and forward until it recognises the space.",ar_turn:"Walk around the model. Drag to turn it, use two fingers to resize it, tap to move it.",ar_weak:"Your phone has lost its bearings. Move it slowly towards a surface with plenty of detail.",ar_load:"Loading…",ar_motion:"This mode doesn't work without access to the motion sensors. Reload the page and allow it.",ar_eng:"Motion tracking on iPhone:",ar_lic:"licence"},
 segs:{"had":"Hadrian's Wall","ant":"Antonine Wall","org":"Upper German-Raetian Limes","low":"Lower German Limes","dw":"Danube Limes, western segment","dac":"Dacian frontier"},
 limes:[
 ["c. 200","The Empire","The edge of the Empire","The limes was the frontier zone of the Roman Empire. It was not one wall but a chain of forts, watchtowers, roads and signal stations. It began as a wall in northern Britain, followed the Rhine and the Danube to the Black Sea, and continued along the desert's edge in the East and in North Africa.",[["Length","more than 5,000 km"],["In Europe","wall, Rhine, Danube"],["Iža from Rome","about 790 km as the crow flies"]]],

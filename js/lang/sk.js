@@ -51,7 +51,7 @@ ar_one:"Model je na mieste. Ak prejdete k druhej bráne a ťuknete aj tam, bude 
 ar_two:"Zarovnané podľa dvoch brán: model je presne na mieste.",
 ar_ht:"Nájdite kamerou stôl alebo voľnú podlahu a ťuknite na obraz.",
 ar_nocam:"Kamera nie je dostupná, preto ukazujeme celý 3D svet. Otáčajte telefón alebo ťahajte obraz.",
-ar_err:"AR sa na tomto zariadení nespustila."},
+ar_err:"AR sa na tomto zariadení nespustila.",ar_scan:"Pomaly pohybujte telefónom do strán a dopredu, kým nerozpozná priestor.",ar_turn:"Obíďte model dookola. Ťahaním ho otočíte, dvoma prstami zväčšíte, ťuknutím premiestnite.",ar_weak:"Telefón stratil orientáciu. Pohybujte ním pomaly smerom k členitému povrchu.",ar_load:"Načítava sa…",ar_motion:"Bez povolenia pohybových senzorov tento režim nefunguje. Načítajte stránku znova a povoľte ich.",ar_eng:"Sledovanie pohybu na iPhone:",ar_lic:"licencia"},
 segs:{"had":"Hadriánov val","ant":"Antoninov val","org":"Hornogermánsko-rétsky limes","low":"Dolnogermánsky limes","dw":"Dunajský limes, západný úsek","dac":"Hranica Dácie"},
 limes:[
 ["okolo r. 200","Ríša","Okraj ríše","Limes bol hraničný pás Rímskej ríše. Nebol to jeden múr, ale reťaz pevností, strážnych veží, ciest a signálnych staníc. Začínal sa ako múr v severnej Británii, potom sledoval Rýn a Dunaj až k Čiernemu moru a na východe a v severnej Afrike pokračoval po okraji púšte.",[["Dĺžka","viac než 5 000 km"],["V Európe","múr, Rýn, Dunaj"],["Iža od Ríma","asi 790 km vzdušnou čiarou"]]],
