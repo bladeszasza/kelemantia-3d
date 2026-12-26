@@ -25,6 +25,8 @@
       <button id="go-tour" class="main" data-t="go_tour"></button>
       <button id="go-free" data-t="go_free"></button>
       <button id="go-walk" data-t="go_walk"></button>
+      <button id="go-limes" data-t="go_limes"></button>
+      <button id="go-ar" data-t="go_ar" aria-haspopup="dialog"></button>
     </div>
     <p class="note" data-t="note"></p>
   </div>
@@ -36,8 +38,10 @@
     <button id="m-free" aria-pressed="true" data-t="m_free"></button>
     <button id="m-tour" aria-pressed="false" data-t="m_tour"></button>
     <button id="m-walk" aria-pressed="false" data-t="m_walk"></button>
+    <button id="m-limes" aria-pressed="false" data-t="m_limes"></button>
     <button id="m-book" aria-haspopup="dialog" data-t="m_book"></button>
   </nav>
+  <button id="m-ar" aria-haspopup="dialog" data-l="go_ar">AR</button>
   <select id="lang" data-l="lang"></select>
 </header>
 
@@ -81,8 +85,45 @@
   <div id="stick"><b></b></div>
 </section>
 
+<section id="limes" hidden>
+  <canvas id="lmap" data-l="lm_map"></canvas>
+  <article id="lpan" aria-live="polite">
+    <p id="l-sub"></p><h2 id="l-t"></h2><p id="l-b"></p><dl id="l-f"></dl>
+    <div class="row"><button id="l-prev" data-t="prev"></button><button id="l-next" class="main"></button></div>
+    <p class="note" data-t="lm_src"></p>
+  </article>
+  <div id="lsteps"></div>
+</section>
+
 <footer id="eras" data-l="eras"></footer>
 <p id="toast" role="status" hidden></p>
+
+<section id="ar" hidden>
+  <p id="ar-st" role="status" hidden></p>
+  <div id="ar-pan">
+    <div id="ar-eras" class="chips"></div>
+    <div id="ar-at" class="chips"></div>
+    <p id="ar-hint"></p>
+    <div class="row"><button id="ar-here" class="main" hidden data-t="ar_here"></button><button id="ar-real" aria-pressed="false" data-t="ar_real"></button><button id="ar-x" data-t="exit"></button></div>
+  </div>
+</section>
+
+<dialog id="ardlg">
+  <button class="x" id="ardlg-x" data-l="close">×</button>
+  <h2 data-t="ar_t"></h2>
+  <p class="lead" data-t="ar_lead"></p>
+  <div id="ar-go" hidden>
+    <button id="ar-cam" class="main" data-t="ar_cam"></button>
+    <button id="ar-walk" hidden data-t="ar_walk"></button>
+    <button id="ar-table" hidden data-t="ar_table"></button>
+  </div>
+  <div id="ar-qr">
+    <svg id="qr" viewBox="0 0 39 39" role="img" aria-label="QR: bladeszasza.github.io/kelemantia-3d"><path fill="#fff" d="M0 0h39v39H0z"/><path fill="#10201c" d="M3 3h7v1h-7zM14 3h1v1h-1zM21 3h3v1h-3zM25 3h2v1h-2zM29 3h7v1h-7zM3 4h1v1h-1zM9 4h1v1h-1zM12 4h1v1h-1zM18 4h2v1h-2zM21 4h1v1h-1zM23 4h1v1h-1zM25 4h1v1h-1zM29 4h1v1h-1zM35 4h1v1h-1zM3 5h1v1h-1zM5 5h3v1h-3zM9 5h1v1h-1zM11 5h1v1h-1zM13 5h2v1h-2zM17 5h1v1h-1zM19 5h1v1h-1zM22 5h4v1h-4zM29 5h1v1h-1zM31 5h3v1h-3zM35 5h1v1h-1zM3 6h1v1h-1zM5 6h3v1h-3zM9 6h1v1h-1zM11 6h1v1h-1zM13 6h2v1h-2zM21 6h1v1h-1zM25 6h1v1h-1zM29 6h1v1h-1zM31 6h3v1h-3zM35 6h1v1h-1zM3 7h1v1h-1zM5 7h3v1h-3zM9 7h1v1h-1zM11 7h3v1h-3zM15 7h6v1h-6zM23 7h2v1h-2zM26 7h2v1h-2zM29 7h1v1h-1zM31 7h3v1h-3zM35 7h1v1h-1zM3 8h1v1h-1zM9 8h1v1h-1zM11 8h2v1h-2zM15 8h3v1h-3zM21 8h2v1h-2zM29 8h1v1h-1zM35 8h1v1h-1zM3 9h7v1h-7zM11 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM27 9h1v1h-1zM29 9h7v1h-7zM11 10h2v1h-2zM14 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM22 10h5v1h-5zM3 11h1v1h-1zM5 11h5v1h-5zM12 11h3v1h-3zM16 11h2v1h-2zM20 11h1v1h-1zM22 11h1v1h-1zM25 11h3v1h-3zM29 11h5v1h-5zM3 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM14 12h3v1h-3zM19 12h2v1h-2zM22 12h5v1h-5zM29 12h2v1h-2zM32 12h2v1h-2zM35 12h1v1h-1zM7 13h1v1h-1zM9 13h6v1h-6zM16 13h5v1h-5zM24 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM31 13h1v1h-1zM33 13h2v1h-2zM10 14h1v1h-1zM13 14h1v1h-1zM15 14h2v1h-2zM18 14h1v1h-1zM20 14h6v1h-6zM28 14h1v1h-1zM31 14h3v1h-3zM3 15h1v1h-1zM6 15h1v1h-1zM9 15h1v1h-1zM13 15h2v1h-2zM17 15h1v1h-1zM19 15h1v1h-1zM22 15h2v1h-2zM25 15h1v1h-1zM27 15h2v1h-2zM30 15h3v1h-3zM34 15h2v1h-2zM3 16h5v1h-5zM10 16h3v1h-3zM14 16h1v1h-1zM18 16h1v1h-1zM21 16h1v1h-1zM25 16h3v1h-3zM29 16h1v1h-1zM32 16h4v1h-4zM3 17h1v1h-1zM5 17h1v1h-1zM7 17h3v1h-3zM11 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM17 17h3v1h-3zM23 17h1v1h-1zM27 17h4v1h-4zM32 17h3v1h-3zM5 18h1v1h-1zM11 18h1v1h-1zM18 18h1v1h-1zM21 18h1v1h-1zM24 18h1v1h-1zM28 18h2v1h-2zM32 18h2v1h-2zM5 19h2v1h-2zM9 19h2v1h-2zM12 19h3v1h-3zM16 19h3v1h-3zM20 19h1v1h-1zM25 19h1v1h-1zM27 19h2v1h-2zM30 19h2v1h-2zM35 19h1v1h-1zM3 20h3v1h-3zM7 20h2v1h-2zM12 20h2v1h-2zM15 20h2v1h-2zM19 20h1v1h-1zM21 20h2v1h-2zM24 20h1v1h-1zM26 20h1v1h-1zM29 20h2v1h-2zM32 20h2v1h-2zM35 20h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM18 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM30 21h2v1h-2zM33 21h2v1h-2zM3 22h3v1h-3zM7 22h1v1h-1zM10 22h3v1h-3zM17 22h1v1h-1zM19 22h1v1h-1zM24 22h1v1h-1zM27 22h2v1h-2zM30 22h5v1h-5zM4 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM12 23h2v1h-2zM15 23h2v1h-2zM21 23h1v1h-1zM27 23h1v1h-1zM31 23h2v1h-2zM34 23h1v1h-1zM3 24h3v1h-3zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM16 24h5v1h-5zM23 24h4v1h-4zM29 24h1v1h-1zM32 24h1v1h-1zM35 24h1v1h-1zM3 25h1v1h-1zM5 25h3v1h-3zM9 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM21 25h2v1h-2zM24 25h1v1h-1zM30 25h5v1h-5zM3 26h1v1h-1zM7 26h2v1h-2zM14 26h1v1h-1zM17 26h1v1h-1zM19 26h1v1h-1zM21 26h7v1h-7zM29 26h1v1h-1zM31 26h4v1h-4zM3 27h1v1h-1zM9 27h1v1h-1zM14 27h2v1h-2zM17 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM25 27h1v1h-1zM27 27h5v1h-5zM11 28h5v1h-5zM20 28h1v1h-1zM22 28h2v1h-2zM25 28h1v1h-1zM27 28h1v1h-1zM31 28h1v1h-1zM33 28h1v1h-1zM35 28h1v1h-1zM3 29h7v1h-7zM13 29h3v1h-3zM18 29h1v1h-1zM20 29h1v1h-1zM24 29h4v1h-4zM29 29h1v1h-1zM31 29h1v1h-1zM33 29h2v1h-2zM3 30h1v1h-1zM9 30h1v1h-1zM11 30h3v1h-3zM17 30h1v1h-1zM20 30h3v1h-3zM24 30h4v1h-4zM31 30h5v1h-5zM3 31h1v1h-1zM5 31h3v1h-3zM9 31h1v1h-1zM11 31h2v1h-2zM14 31h1v1h-1zM16 31h1v1h-1zM18 31h2v1h-2zM22 31h1v1h-1zM27 31h6v1h-6zM35 31h1v1h-1zM3 32h1v1h-1zM5 32h3v1h-3zM9 32h1v1h-1zM11 32h1v1h-1zM14 32h1v1h-1zM17 32h2v1h-2zM21 32h1v1h-1zM24 32h2v1h-2zM27 32h2v1h-2zM31 32h1v1h-1zM33 32h3v1h-3zM3 33h1v1h-1zM5 33h3v1h-3zM9 33h1v1h-1zM11 33h1v1h-1zM16 33h1v1h-1zM18 33h2v1h-2zM23 33h1v1h-1zM26 33h1v1h-1zM29 33h2v1h-2zM32 33h2v1h-2zM3 34h1v1h-1zM9 34h1v1h-1zM12 34h2v1h-2zM15 34h1v1h-1zM17 34h2v1h-2zM24 34h3v1h-3zM28 34h2v1h-2zM31 34h3v1h-3zM3 35h7v1h-7zM11 35h5v1h-5zM18 35h1v1h-1zM20 35h1v1h-1zM23 35h1v1h-1zM25 35h1v1h-1zM27 35h2v1h-2zM30 35h1v1h-1zM34 35h1v1h-1z"/></svg>
+    <p><span data-t="ar_phone"></span><br><a href="https://bladeszasza.github.io/kelemantia-3d/?ar=1" target="_blank" rel="noopener">bladeszasza.github.io/kelemantia-3d</a></p>
+  </div>
+  <p id="ar-msg" role="alert" hidden></p>
+  <ul><li data-t="ar_acc"></li><li data-t="ar_priv"></li><li data-t="ar_beta"></li><li><span data-t="ar_eng"></span> XR Engine, © 2026 Niantic Spatial, Inc. (<a href="https://github.com/8thwall/engine/blob/main/LICENSE" target="_blank" rel="noopener" data-t="ar_lic"></a>)</li></ul>
+</dialog>
 
 <dialog id="book">
   <button class="x" id="book-x" data-l="close">×</button>

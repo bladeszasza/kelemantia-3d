@@ -22,19 +22,19 @@ try{R=new THREE.WebGLRenderer({canvas,antialias:true,stencil:true,powerPreferenc
 R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.06;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(46,1,.25,9000);scene.add(cam);
 const maxPR=Math.min(devicePixelRatio||1,low?1.35:1.5);let pr=Math.min(maxPR,low?1.1:1.25);
-const size=()=>{R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?62:cam.aspect<1.2?54:46;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
+let held8=false;const size=()=>{if(R.xr.isPresenting)return;R.setPixelRatio(held8?Math.min(pr,1.5):pr);R.setSize(innerWidth,innerHeight,false);if(held8){ar?.eng?.resize();return}cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?62:cam.aspect<1.2?54:46;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
 const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.maxPolarAngle=1.53;ctl.minDistance=5;ctl.maxDistance=560;ctl.zoomSpeed=.8;ctl.panSpeed=.7;ctl.screenSpacePanning=false;
 
 const S={era:null,mode:'intro',roofs:false,ev:0,evT:0,pins:true,hour:16.6,fire:false,spot:null};
-const eras={};let T,sky,river,ships,birds;const snd=new Sound();buildLife.cam=cam;
+const eras={};let T,sky,river,ships,birds;const snd=new Sound();buildLife.cam={position:new THREE.Vector3()};
 const shadow=()=>{R.shadowMap.needsUpdate=true};
 
 // ---- korszakok felépítése (igény szerint, egyszer)
 function make(id){if(eras[id])return eras[id];const wipe={value:new THREE.Vector2(0,0)},set=makeSet(T,wipe),g=new THREE.Group(),ground=buildGround(id,groundMat(T,id,wipe));g.add(ground);
   const b=id==='fa'?timberCamp():id==='ma'?ruins():stoneFort(id),stat=new THREE.Group(),out=b.build(set,stat);g.add(stat);
   const roofs=Object.keys(out).filter(k=>k.startsWith('roof_')).map(k=>out[k]);for(const m of roofs)m.matrixAutoUpdate=true;
-  const tufts=buildTufts(T,id,low?3500:id==='ma'?15000:10000,wipe),life=buildLife(id,wipe);g.add(tufts,life.group);
-  const e=eras[id]={id,g,wipe,roofs,stat,life,b,cast:stat.children.filter(m=>m.castShadow)};
+  const tufts=buildTufts(T,id,low?3500:id==='ma'?15000:10000,wipe),life=buildLife(id,wipe);g.add(tufts,life.group);if(S.mode==='ar')tufts.visible=false;
+  const e=eras[id]={id,g,tufts,wipe,roofs,stat,life,b,cast:stat.children.filter(m=>m.castShadow)};
   if(b.smoke.length){e.smoke=puffs(T,b.smoke,{n:9});g.add(e.smoke)}
   if(b.fire.length){e.flames=buildFlames(T,b.fire);e.flames.visible=false;e.big=puffs(T,b.fire.filter((_,i)=>i%2===0).map(p=>[p.x,p.y+1,p.z,2.4]),{n:4});e.big.material.uniforms.uC.value.set('#8a5a40');e.big.material.uniforms.uBig.value=1.7;e.big.visible=false;g.add(e.flames,e.big)}
   g.visible=false;scene.add(g);return e}
@@ -61,7 +61,7 @@ const HOME=[[-86,47,206],[4,0,34]];
 
 // ---- infópontok
 let pins=[];function buildPins(){const h=$('pins');h.textContent='';pins=SPOTS.filter(s=>s.e.includes(S.era)).map(s=>{const b=el('button','',s.t);b.onclick=()=>openSpot(s);h.append(b);return{s,b,v:V(s.p),w:0}});pins.forEach(p=>p.w=p.b.offsetWidth||120)}
-const pv=new THREE.Vector3();function drawPins(){if(S.mode!=='free'||!S.pins){$('pins').hidden=true;return}$('pins').hidden=false;const used=[];const L=pins.map(p=>{pv.copy(p.v).project(cam);return{p,x:(pv.x+1)/2*innerWidth,y:(1-pv.y)/2*innerHeight,z:pv.z,d:p.v.distanceTo(cam.position)}}).sort((a,b)=>(b.p.s===S.spot)-(a.p.s===S.spot)||a.d-b.d);
+const pv=new THREE.Vector3();function drawPins(){if(!(S.mode==='free'||S.mode==='ar'&&ar.kind==='cam'&&!ar.real)||!S.pins){$('pins').hidden=true;return}$('pins').hidden=false;const used=[];const L=pins.map(p=>{pv.copy(p.v).project(cam);return{p,x:(pv.x+1)/2*innerWidth,y:(1-pv.y)/2*innerHeight,z:pv.z,d:p.v.distanceTo(cam.position)}}).sort((a,b)=>(b.p.s===S.spot)-(a.p.s===S.spot)||a.d-b.d);
   for(const q of L){const b=q.p.b,off=q.z>1||q.x<-20||q.x>innerWidth+20||q.y<50||q.y>innerHeight+20;b.style.display=off?'none':'';if(off)continue;const w=q.p.w||(q.p.w=b.offsetWidth),r=[q.x-14,q.y-50,q.x-14+w,q.y-14];const hit=used.some(u=>r[0]<u[2]+6&&r[2]>u[0]-6&&r[1]<u[3]+4&&r[3]>u[1]-4);b.classList.toggle('dot',hit);b.classList.toggle('on',q.p.s===S.spot);if(!hit)used.push(r);else used.push([q.x-14,q.y-46,q.x+14,q.y-18]);b.style.transform=`translate(${Math.round(q.x-14)}px,${Math.round(q.y-48)}px)`}}
 function openSpot(s,go=true){const get=typeof s==='function'?s:()=>s;S.card=get;S.spot=typeof s==='function'?null:s;s=get();$('c-sub').textContent=s.s;$('c-title').textContent=s.t;$('c-body').textContent=s.b;$('c-know').textContent=s.k;const f=$('c-facts');f.hidden=!s.f;f.textContent='';for(const[a,b]of s.f||[]){const d=el('div');d.append(el('dt','',a),el('dd','',b));f.append(d)}
   const A=$('c-act');A.hidden=true;if(s.fire){A.hidden=false;const n=()=>A.textContent=S.fire?UI.c_morning:UI.c_fire;n();A.onclick=()=>{setFire(!S.fire);n()}}else if(s.id==='barakkok'||s.id==='principia'||s.id==='valyog'){A.hidden=false;const n=()=>A.textContent=S.roofs?UI.roofs_on:UI.c_roofs;n();A.onclick=()=>{setRoofs(!S.roofs);n()}}else if(s.id==='sziluett'){A.hidden=false;A.textContent=UI.c_ko;A.onclick=()=>setEra('ko')}else if(s.id==='fal'){A.hidden=false;A.textContent=UI.c_wall;A.onclick=()=>startWalk([86.6,-30,Math.PI,3.6])}
@@ -81,11 +81,22 @@ const playUI=()=>$('tour-play').textContent=tour.play?UI.pause:UI.play;$('tour-p
 $('tour-say').onclick=()=>{tour.say=!tour.say;$('tour-say').setAttribute('aria-pressed',tour.say);tour.say?speak(TOUR[tour.i].b):speechSynthesis.cancel()};
 
 // ---- módok
-function mode(m){S.mode=m;document.body.className={intro:'intro',tour:'touring',walk:'walking',free:''}[m];$('intro').hidden=m!=='intro';$('tour').hidden=m!=='tour';$('walk').hidden=m!=='walk';for(const k of['free','tour','walk'])$('m-'+k).setAttribute('aria-pressed',k===m);tour.on=m==='tour';if(m!=='tour')window.speechSynthesis?.cancel();if(m!=='walk'&&W.on){W.leave()}ctl.enabled=m==='free';ctl.autoRotate=false;fly=null;$('evkey').hidden=!S.ev;cam.near=m==='walk'?.12:.25;cam.updateProjectionMatrix()}
+function mode(m){S.mode=m;document.body.className={intro:'intro',tour:'touring',walk:'walking',limes:'mapping',ar:'aring',free:''}[m];$('intro').hidden=m!=='intro';$('tour').hidden=m!=='tour';$('walk').hidden=m!=='walk';$('limes').hidden=m!=='limes';$('ar').hidden=m!=='ar';if(m!=='limes')limes?.close();for(const k of['free','tour','walk','limes'])$('m-'+k).setAttribute('aria-pressed',k===m);tour.on=m==='tour';if(m!=='tour')window.speechSynthesis?.cancel();if(m!=='walk'&&W.on){W.leave()}ctl.enabled=m==='free';ctl.autoRotate=false;fly=null;$('evkey').hidden=!S.ev;cam.near=m==='walk'?.12:m==='ar'?.1:.25;cam.updateProjectionMatrix()}
 function free(go=true){closeCard();const w=W.on;mode('free');if(w){const d=new THREE.Vector3();cam.getWorldDirection(d);ctl.target.copy(cam.position).addScaledVector(d,30);ctl.target.y=2}if(go)flyTo(...HOME,2.8);pins.forEach(p=>p.w=0)}
 function startTour(){closeCard();mode('tour');tour.play=!calm;playUI();tourGo(0)}
 async function startWalk(at){closeCard();S.roofs=false;const e=Array.isArray(at)?S.era:(S.era==='ma'||!S.era)&&S.mode==='tour'?'ko':S.era;mode('walk');if(S.era!==e)await setEra(e);if(S.fire)setFire(false);applyRoofs(true);W.world(S.era,eras[S.era].b.col);if(Array.isArray(at))W.enter(at[0],at[1],at[2],at[3]);else if(S.era==='fa')W.enter(3,-92,Math.PI);else W.enter(S.era==='ma'?-1:-.7,112,0);
   tidyFinds();hint(touch?UI.h_touch:UI.h_keys);canvas.focus?.()}
+let limes=null;async function startLimes(){closeCard();const b=$('m-limes');b.setAttribute('aria-busy','true');try{if(!limes){const{Limes}=await import('./limes.js');limes=new Limes();limes.enter=()=>free()}mode('limes');limes.open()}catch(e){console.error(e);if(S.mode==='limes')free()}finally{b.removeAttribute('aria-busy')}}
+// ---- AR
+let ar=null,trees=null;const framed=self!==top;
+// AR-ben csak az épületek, a sánc és az emberek látszanak
+function dress(){const on=S.mode==='ar'&&U.uAR.value>0;sky.dome.visible=river.visible=trees.visible=ships.group.visible=birds.group.visible=!on;for(const i in eras)eras[i].tufts.visible=!on;spots.visible=false}
+async function getAR(){if(!ar){const{AR}=await import('./ar.js');ar=new AR({R,scene,cam,dom:canvas,S,setEra,dress,group:()=>eras[S.era]?.g,eras:()=>ERAS.filter(e=>e.id!=='ma').map(e=>[e.id,e.year]),frame,hold(v){held8=v;R.setAnimationLoop(v?null:frame);size()},fail:arFail,bye(){setTimeout(size,60);dress();cam.position.set(...HOME[0]);free()}})}return ar}
+function askAR(){const phone=!framed&&touch&&isSecureContext&&!!navigator.mediaDevices;$('ar-go').hidden=!phone;$('ar-qr').hidden=phone;$('ar-msg').hidden=true;$('ardlg').showModal();for(const i of['ar-cam','ar-walk','ar-table'])$(i).disabled=!ar;getAR().then(()=>{for(const i of['ar-cam','ar-walk','ar-table'])$(i).disabled=false});if(phone)(navigator.xr?.isSessionSupported?.('immersive-ar')??Promise.resolve(false)).catch(()=>false).then(v=>{webxr=v;$('ar-walk').hidden=$('ar-table').hidden=false})}
+let webxr=false;function arFail(e){console.warn(e);$('ar-msg').textContent=e?.message==='motion'?UI.ar_motion:UI.ar_err+(/ardebug/.test(location.search)?' '+(e?.message||e):'');$('ar-msg').hidden=false;if(!$('ardlg').open)$('ardlg').showModal()}
+function runAR(kind){const go=()=>{closeCard();setRoofs(false);setFire(false);const h=new Date().getHours()+new Date().getMinutes()/60;setHour(h>8&&h<18?h:15,0)};
+  if(!ar)return getAR().then(()=>runAR(kind));$('ar-msg').hidden=true;const b=$('ar-'+kind),busy=v=>{b.setAttribute('aria-busy',v);b.textContent=v?UI.ar_load:UI['ar_'+kind];for(const i of['ar-cam','ar-walk','ar-table'])$(i).disabled=v};const p=kind==='cam'?ar.camera():webxr?ar.xr(kind):ar.engine(kind);busy(true);p.finally(()=>busy(false)).then(async()=>{if(!ar.on)return;$('ardlg').close();mode('ar');go();if(S.era==='ma')await setEra('ko',{quick:1});ar.world(U.uAR.value);ar.paint()},e=>{if(ar.on)ar.leave();arFail(e)})}
+$('m-ar').onclick=$('go-ar').onclick=askAR;$('ardlg-x').onclick=()=>$('ardlg').close();$('ardlg').onclick=e=>{if(e.target===$('ardlg'))$('ardlg').close()};$('ar-cam').onclick=()=>runAR('cam');$('ar-walk').onclick=()=>runAR('walk');$('ar-table').onclick=()=>runAR('table');
 let hintT=0;function hint(t){$('hint').textContent=t;$('hint').style.opacity=1;hintT=9}
 let toastT=0;function toast(t){$('toast').textContent=t;$('toast').hidden=false;toastT=3.2}
 const W=new Walker(cam,canvas);W.step=()=>snd.step();
@@ -111,14 +122,15 @@ const flameM=[];function torchSprites(e){if(e.tf||!e.b.torch.length)return;e.tf=
 // ---- fő ciklus
 // Csak akkor vesz vissza a felbontásból, ha az tényleg gyorsít (nem a böngésző fogja vissza a képkockákat)
 let probe=null,lock=3;let last=performance.now(),acc=0,fr=0,slow=0,T0=0;
-function frame(now){const raw=now-last;last=now;const dt=Math.min(.05,raw/1000);T0+=dt;U.uTime.value=T0;const e=eras[S.era];
-  if(raw<250&&!document.hidden){acc+=raw;fr++;if(fr>=45){const m=acc/fr;acc=fr=0;if(probe){const p=probe;probe=null;if(m>p.m*.93){pr=p.pr;lock=T0+40;size()}}else if(m>23&&pr>.8&&T0>lock){probe={pr,m};pr=Math.max(.8,pr*.84);size()}else if(m<13.5&&pr<maxPR&&++slow>5){slow=0;pr=Math.min(maxPR,pr*1.08);size()}}}
+function frame(now,xf){const raw=now-last;last=now;const dt=Math.min(.05,raw/1000);if(S.mode==='limes'){T0+=dt;limes.frame(dt,T0,calm);acc=fr=0;return}T0+=dt;U.uTime.value=T0;cam.getWorldPosition(buildLife.cam.position);const e=eras[S.era];
+  if(raw<250&&!document.hidden&&!held8&&!R.xr.isPresenting){acc+=raw;fr++;if(fr>=45){const m=acc/fr;acc=fr=0;if(probe){const p=probe;probe=null;if(m>p.m*.93){pr=p.pr;lock=T0+40;size()}}else if(m>23&&pr>.8&&T0>lock){probe={pr,m};pr=Math.max(.8,pr*.84);size()}else if(m<13.5&&pr<maxPR&&++slow>5){slow=0;pr=Math.min(maxPR,pr*1.08);size()}}}
   if(hourA){hourA.t+=dt/1.8;const k=ease(clamp(hourA.t));S.hour=lerp(hourA.a,hourA.b,k);light();if(hourA.t>=1)hourA=null}
   if(wipeA){wipeA.t+=dt/3;const r=Math.pow(clamp(wipeA.t),2.1)*2700*Math.pow(clamp(wipeA.t),1.2)+wipeA.t*60;wipeA.old.wipe.value.x=wipeA.now.wipe.value.x=r;if(r>115){wipeA.old.life.hide(false);if(wipeA.old.smoke)wipeA.old.smoke.visible=false}if(wipeA.t>=1){wipeA.old.g.visible=false;wipeA.old.life.hide(true);if(wipeA.old.smoke)wipeA.old.smoke.visible=true;wipeA.now.wipe.value.set(0,0);wipeA=null}}
   if(roofA!==roofG){roofA=Math.abs(roofG-roofA)<dt/1.1?roofG:roofA+Math.sign(roofG-roofA)*dt/1.1;moveRoofs();if(roofA===roofG)shadow()}
   if(S.evT!==S.ev){S.evT=Math.abs(S.ev-S.evT)<dt*2?S.ev:S.evT+Math.sign(S.ev-S.evT)*dt*2;U.uEv.value=S.evT}
   if(fly){fly.t+=dt/fly.d;const k=ease(clamp(fly.t));cam.position.lerpVectors(fly.p0,fly.P,k);cam.position.y+=Math.sin(k*Math.PI)*fly.lift;ctl.target.lerpVectors(fly.t0,fly.Q,k);cam.lookAt(ctl.target);if(fly.t>=1){const d=fly.done;fly=null;ctl.enabled=S.mode==='free';d?.()}}
   else if(S.mode==='walk'){if(W.on)W.update(dt);drawMap();if(hintT>0&&(hintT-=dt)<=0)$('hint').style.opacity=0}
+  else if(S.mode==='ar')ar.update(dt,xf);
   else if(S.mode==='tour'){tourStep(dt);cam.lookAt(ctl.target)}
   else{if(S.mode==='intro'&&!calm){cam.position.set(-50+Math.sin(T0*.035)*34,19+Math.sin(T0*.05)*3,190+Math.sin(T0*.021)*7);ctl.target.set(15,8,40);cam.lookAt(ctl.target)}else ctl.update();const g=e?height(cam.position.x,cam.position.z,S.era)+1.5:2;if(cam.position.y<g){cam.position.y=g}}
   e?.life.step(dt);ships?.step(T0);birds?.step(T0);if(e){torches(dt,T0);if(U.uNight.value>.05)torchSprites(e);if(e.tf)e.tf.visible=U.uNight.value>.05&&!S.fire}
@@ -128,9 +140,9 @@ function frame(now){const raw=now-last;last=now;const dt=Math.min(.05,raw/1000);
 
 // ---- felület
 for(const e of ERAS){const b=el('button');b.dataset.id=e.id;b.setAttribute('aria-pressed','false');b.append(el('b'),el('span'));b.onclick=async()=>{if(S.mode==='intro')return;await setEra(e.id);openSpot(()=>({t:e.name,s:e.year,b:e.lead+' '+e.text,k:UI.era_note}))};$('eras').append(b)}
-$('go-tour').onclick=()=>{startTour()};$('go-free').onclick=()=>{mode('free');flyTo(...HOME,2.6);pins.forEach(p=>p.w=0)};$('go-walk').onclick=()=>startWalk();
+$('go-tour').onclick=()=>{startTour()};$('go-free').onclick=()=>{mode('free');flyTo(...HOME,2.6);pins.forEach(p=>p.w=0)};$('go-walk').onclick=()=>startWalk();$('go-limes').onclick=startLimes;
 $('home').onclick=()=>{closeCard();setFire(false);setRoofs(false);setEra('ko');mode('intro')};
-$('m-free').onclick=()=>S.mode!=='free'&&free();$('m-tour').onclick=()=>S.mode!=='tour'&&startTour();$('m-walk').onclick=()=>S.mode!=='walk'&&startWalk();$('walk-x').onclick=()=>free();
+$('m-free').onclick=()=>S.mode!=='free'&&free();$('m-tour').onclick=()=>S.mode!=='tour'&&startTour();$('m-walk').onclick=()=>S.mode!=='walk'&&startWalk();$('m-limes').onclick=()=>S.mode!=='limes'&&startLimes();$('walk-x').onclick=()=>free();
 $('t-open').onclick=()=>{const o=$('tools').classList.toggle('open');$('t-open').setAttribute('aria-expanded',o)};
 $('t-roof').onclick=()=>setRoofs(!S.roofs);$('t-ev').onclick=()=>{S.ev=S.ev?0:1;$('t-ev').setAttribute('aria-pressed',!!S.ev);$('evkey').hidden=!S.ev};$('t-pins').onclick=()=>{S.pins=!S.pins;$('t-pins').setAttribute('aria-pressed',S.pins)};$('t-fire').onclick=()=>setFire(!S.fire);
 $('t-snd').onclick=()=>{snd.on?snd.stop():snd.start();$('t-snd').setAttribute('aria-pressed',snd.on)};$('hour').oninput=e=>{hourA=null;S.hour=+e.target.value;light()};
@@ -144,15 +156,16 @@ function paintText(){ERAS.forEach((e,i)=>{const b=$('eras').children[i];b.childr
   for(const s of SOURCES){const l=el('li'),k=el('a','',s.t);k.href=s.u;k.target='_blank';k.rel='noopener';l.append(k,el('span','',': '+s.n));$('sources').append(l)}
   QUIZ.forEach(q=>{const f=el('fieldset'),o=el('div','o'),w=el('p');w.hidden=true;f.append(el('legend','',q.q),o,w);q.a.forEach((a,i)=>{const b=el('button','',a);b.type='button';b.onclick=()=>{[...o.children].forEach((c,j)=>{c.disabled=true;if(j===q.c)c.className='ok';else if(j===i)c.className='no'});w.textContent=(i===q.c?UI.ok:UI.no)+' '+q.w;w.hidden=false};o.append(b)});$('quiz').append(f)})}
 paintText();
-$('lang').onchange=async e=>{await pickLang(e.target.value);paintText();$('t-roof').textContent=S.roofs?UI.roofs_on:UI.roofs_off;playUI();if(!S.era)return;buildPins();tidyFinds();if(S.card)openSpot(S.spot||S.card,false);if(tour.on){tourText();tour.d=Math.max(11,TOUR[tour.i].b.length*.068+3);if(tour.say)speak(TOUR[tour.i].b)}if(S.mode==='walk')hint(touch?UI.h_touch:UI.h_keys)};
-addEventListener('keydown',e=>{if($('book').open)return;if(e.key==='Escape'){if(!$('card').hidden)closeCard();else if(S.mode==='walk'&&!document.pointerLockElement)free();else if(S.mode==='tour')free()}if(S.mode==='tour'){if(e.key==='ArrowRight')$('tour-next').click();if(e.key==='ArrowLeft'&&tour.i)$('tour-prev').click()}});
+$('lang').onchange=async e=>{await pickLang(e.target.value);paintText();$('t-roof').textContent=S.roofs?UI.roofs_on:UI.roofs_off;playUI();if(!S.era)return;buildPins();tidyFinds();if(ar?.on)ar.paint();if(limes?.on){limes.text();limes.go(limes.i)}if(S.card)openSpot(S.spot||S.card,false);if(tour.on){tourText();tour.d=Math.max(11,TOUR[tour.i].b.length*.068+3);if(tour.say)speak(TOUR[tour.i].b)}if(S.mode==='walk')hint(touch?UI.h_touch:UI.h_keys)};
+addEventListener('keydown',e=>{if($('book').open||$('ardlg').open)return;if(e.key==='Escape'){if(!$('card').hidden)closeCard();else if(S.mode==='walk'&&!document.pointerLockElement)free();else if(S.mode==='tour'||S.mode==='limes')free();else if(S.mode==='ar')ar.leave()}if(S.mode==='limes'&&!e.target.closest?.('select')){if(e.key==='ArrowRight'&&limes.i<4)limes.go(limes.i+1);if(e.key==='ArrowLeft'&&limes.i)limes.go(limes.i-1)}if(S.mode==='tour'){if(e.key==='ArrowRight')$('tour-next').click();if(e.key==='ArrowLeft'&&tour.i)$('tour-prev').click()}});
 
 // ---- indulás
 await bar(.06,UI.l1);await Promise.race([document.fonts?.load('64px Marcellus').catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);T=makeTextures();U.uNoise.value=T.noise;
-await bar(.32,UI.l2);sky=new Sky(scene,low?2048:4096);river=buildRiver(T);scene.add(river,buildTrees(T,low));
+await bar(.32,UI.l2);sky=new Sky(scene,low?2048:4096);river=buildRiver(T);scene.add(river,trees=buildTrees(T,low));
 await bar(.48,UI.l3);make('ko');await bar(.82,UI.l4);ships=buildShips(makeSet(T));birds=buildBirds();scene.add(ships.group,birds.group);
 cam.position.set(...HOME[0]);ctl.target.set(...HOME[1]);await setEra('ko',{quick:1});R.compile(scene,cam);await bar(1,UI.l5);
 R.setAnimationLoop(frame);$('load').hidden=true;$('start').hidden=false;$('go-tour').focus({preventScroll:true});
-window.kelemantia={S,eras,cam,ctl,scene,R,W,setEra,setHour,setRoofs,setFire,free,startWalk,startTour,tourGo,mode,frame,flyTo,get pr(){return pr}};
+window.kelemantia={S,eras,cam,ctl,scene,R,W,setEra,setHour,setRoofs,setFire,free,startWalk,startTour,startLimes,get limes(){return limes},get ar(){return ar},getAR,runAR,tourGo,mode,frame,flyTo,get pr(){return pr}};
+if(new URLSearchParams(location.search).has('ar'))askAR();
 // a többi korszak a háttérben készül el, hogy a váltás azonnali legyen
 const idle=window.requestIdleCallback||(f=>setTimeout(f,900));const rest=low?[]:['keso','fa','ma'];const next=()=>{const i=rest.shift();if(!i)return;if(wipeA||fly){rest.unshift(i);setTimeout(next,1200);return}make(i);setTimeout(()=>idle(next),1500)};setTimeout(()=>idle(next),2500);

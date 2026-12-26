@@ -48,7 +48,7 @@ export const FINDS=[
  {id:"nyil",p:[60,3.75,86.2]},
  {id:"lo",p:[25.2,0.2,53.4]},
  {id:"saru",p:[-4.6,0.12,-66]}];
-export const QUIZ=[{c:1},{c:1},{c:0},{c:1},{c:2}];
+export const QUIZ=[{c:1},{c:1},{c:0},{c:1},{c:2},{c:1}];
 export const SOURCES=[
  {u:"https://www1.leiza.de/transformation/slovakia/iza/iza_en.htm"},
  {u:"https://archeol.sav.sk/kelemantia/kamennykelge.htm"},
@@ -56,9 +56,12 @@ export const SOURCES=[
  {u:"https://whc.unesco.org/en/decisions/7943/"},
  {u:"https://de.wikipedia.org/wiki/Kastell_I%C5%BEa-Le%C3%A1nyv%C3%A1r"},
  {u:"https://felvidek.ma/2016/10/01/az-izsai-leanyvar-a-mondak-es-legendak-tukreben/"},
- {u:"https://www.veda.sk/kelemantia-izha-rimska-pevnost-na-kvadskej-strane-dunaja/"}];
-export let FACTS=[],KNOW=[],UI={},LANG='hu';
-export async function setLang(l){const L=(await import('./lang/'+l+'.js')).default;LANG=l;UI=L.ui;FACTS=L.facts;KNOW=L.know;
+ {u:"https://www.veda.sk/kelemantia-izha-rimska-pevnost-na-kvadskej-strane-dunaja/"},
+ {u:"https://whc.unesco.org/en/list/1608/"},
+ {u:"https://github.com/AWMC/geodata"},
+ {u:"https://www.openstreetmap.org/copyright"}];
+export let FACTS=[],KNOW=[],UI={},LANG='hu',LIMES=[],SEGS={};
+export async function setLang(l){const L=(await import('./lang/'+l+'.js')).default;LANG=l;UI=L.ui;FACTS=L.facts;KNOW=L.know;SEGS=L.segs;LIMES=L.limes.map(([t0,s,t,b,f])=>({t0,s,t,b,f}));
   for(const e of ERAS)[e.year,e.name,e.lead,e.text]=L.eras[e.id];for(const s of SPOTS)[s.t,s.s,s.b,s.f,s.k]=L.spots[s.id];TOUR.forEach((t,i)=>[t.t,t.b]=L.tour[i]);
   for(const f of FINDS)[f.t,f.s,f.h,f.b]=L.finds[f.id];QUIZ.forEach((q,i)=>[q.q,q.a,q.w]=L.quiz[i]);SOURCES.forEach((s,i)=>[s.t,s.n]=L.sources[i])}
 export function guessLang(){const ok=l=>LANGS[l]?l:null;let s=null;try{s=localStorage.getItem('kelemantia-nyelv')}catch{}const q=ok(new URLSearchParams(location.search).get('lang'));if(q)return q;if(ok(s))return s;for(const n of navigator.languages||[navigator.language||'en']){const l=ok(n.slice(0,2).toLowerCase());if(l)return l}return'en'}
